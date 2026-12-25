@@ -159,7 +159,11 @@ end
 
 function love.draw() draw.show(v.shake > 0) end
 
-function love.keypressed(k, _, again) if not again then input.key(k, true) end end
+function love.keypressed(k, _, again)
+  if again then return end
+  if k == "f11" then return love.window.setFullscreen(not love.window.getFullscreen()) end
+  input.key(k, true)
+end
 function love.keyreleased(k) input.key(k, false) end
 function love.gamepadpressed(_, b) input.button(b, true) end
 function love.gamepadreleased(_, b) input.button(b, false) end

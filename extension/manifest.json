@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Last Bar",
+  "version": "1.0.0",
+  "description": "A small maze game where the battery is your only light. Ten levels, a new maze every time, and it works offline.",
+  "author": "Shahal806",
+  "homepage_url": "https://github.com/Shahal806/lastbar",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "Play Last Bar", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "background": { "service_worker": "open.js" }
+}

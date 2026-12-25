@@ -1,5 +1,8 @@
 -- Buttons, sticks and keyboard. Everything ends up as "held directions" and "light".
 local I = { armed = true }
+-- On a computer the screen names keys until a gamepad is used. Handhelds always name buttons.
+local computer = love.system.getOS() == "Windows" or love.system.getOS() == "OS X"
+I.keys = computer
 local DIR = { up = { 0, -1 }, right = { 1, 0 }, down = { 0, 1 }, left = { -1, 0 } }
 local KEYS = { up = "up", down = "down", left = "left", right = "right", w = "up", s = "down", a = "left", d = "right" }
 local PAD = { dpup = "up", dpdown = "down", dpleft = "left", dpright = "right" }
@@ -28,6 +31,7 @@ local function lift(id)
 end
 
 function I.key(k, down)
+  I.keys = computer
   if KEYS[k] then
     if down then press(k, KEYS[k]) else lift(k) end
   elseif k == "space" then
@@ -41,6 +45,7 @@ function I.key(k, down)
 end
 
 function I.button(b, down)
+  I.keys = false
   if PAD[b] then
     if down then press(b, PAD[b]) else lift(b) end
   elseif LIGHT[b] then

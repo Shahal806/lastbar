@@ -1,5 +1,6 @@
 -- Paints the whole game on a 160x120 picture, then scales it to the screen.
 local maze = require("maze")
+local input = require("input")
 local ffi = require("ffi")
 local D = {}
 local W, H, OX, OY = 160, 120, 4, 15
@@ -173,26 +174,35 @@ end
 
 local function hints(v, s, hx, hy)
   local on = v.clock % 1 < .6
-  if v.room then text("START: SKIP", 153 - D.width("START: SKIP"), 15, STRAW) end
+  if v.room then
+    local skip = input.keys and "ENTER: SKIP" or "START: SKIP"
+    text(skip, 153 - D.width(skip), 15, STRAW)
+  end
   if v.room == 1 and #s.trail < 4 then
     rect(20, 86, 30, 10, STRAW)
     rect(30, 76, 10, 30, STRAW)
     if on then rect(43, 89, 4, 4, RED) end
   elseif v.room == 2 and v.litFor == 0 and on then
-    rect(hx - 5, hy - 19, 11, 11, RED)
-    text("A", hx - 1, hy - 16, STRAW)
+    local key = input.keys and "SPACE" or "A"
+    local w = D.width(key)
+    rect(hx - math.floor(w / 2) - 4, hy - 19, w + 8, 11, RED)
+    text(key, hx - math.floor(w / 2), hy - 16, STRAW)
   end
   if v.ouch > 0 then
     text("-" .. s.t.knock, math.min(W - 13, hx + 4), math.max(16, hy - 12 - (.8 - v.ouch) * 6), RED)
   end
 end
 
+local BUTTONS = { { "D-PAD OR STICK", "WALK" }, { "HOLD A, B, L1, R1", "LIGHT" }, { "X OR Y", "HOW TO PLAY" },
+  { "START", "GO ON" }, { "SELECT + START", "QUIT" } }
+local KEYBOARD = { { "ARROWS OR WASD", "WALK" }, { "HOLD SPACE", "LIGHT" }, { "H", "HOW TO PLAY" },
+  { "ENTER", "GO ON" }, { "F11", "FULL SCREEN" } }
+
 local function pause()
   rect(14, 24, 132, 78, DIM)
   rect(15, 25, 130, 76, NIGHT)
   centred("PAUSED", 30, STRAW, 2)
-  for i, row in ipairs({ { "D-PAD OR STICK", "WALK" }, { "HOLD A, B, L1, R1", "LIGHT" }, { "X OR Y", "HOW TO PLAY" },
-    { "START", "GO ON" }, { "SELECT + START", "QUIT" } }) do
+  for i, row in ipairs(input.keys and KEYBOARD or BUTTONS) do
     local y = 38 + i * 10
     text(row[1], 21, y, STRAW)
     text(row[2], 139 - D.width(row[2]), y, STRAW)
@@ -224,8 +234,8 @@ function D.frame(v, dt)
     centred("LAST BAR", 40, STRAW, 4)
     rect(0, 91, W, 29, NIGHT)
     centred((v.next > 1 and "< " or "  ") .. "LEVEL " .. v.next .. (v.next < v.open and " >" or "  "), 94, STRAW)
-    centred("PRESS A TO START", 103, STRAW)
-    centred("X: HOW TO PLAY", 111, STRAW)
+    centred(input.keys and "PRESS SPACE TO START" or "PRESS A TO START", 103, STRAW)
+    centred(input.keys and "H: HOW TO PLAY" or "X: HOW TO PLAY", 111, STRAW)
   else
     if v.mode == "over" then
       for _, t in ipairs(s.trail) do rect(OX + t[1] * 8 + 3, OY + t[2] * 8 + 3, 2, 2, STRAW) end
@@ -236,15 +246,16 @@ function D.frame(v, dt)
       local word = ({ won = "CHARGED", flat = "FLAT", caught = "CAUGHT" })[s.over]
       text(word, 4, 2, s.over == "won" and STRAW or RED, 2)
       local a = v.room and "" or "BEST " .. v.best .. "%"
-      local b = v.room and "" or (v.next > 1 and "< " or "") .. "A: LEVEL " .. v.next .. (v.next < v.open and " >" or "")
+      local b = v.room and "" or (v.next > 1 and "< " or "") .. (input.keys and "SPACE" or "A") .. ": LEVEL " .. v.next .. (v.next < v.open and " >" or "")
       text(a, 155 - D.width(a), 1, STRAW)
       text(b, 155 - D.width(b), 8, STRAW)
     else
       battery(s.charge, v.pulse > 0, v.clock % .5 > .38)
     end
     if v.line then
+      local line = input.keys and v.line:gsub("HOLD A ", "HOLD SPACE ") or v.line
       rect(0, 111, W, 9, v.mode == "over" and DIM or NIGHT)
-      centred(v.line, 113, STRAW)
+      centred(line, 113, STRAW)
     end
     if v.mode == "pause" then pause() end
   end

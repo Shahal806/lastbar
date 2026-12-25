@@ -1,0 +1,40 @@
+/* Last Bar. Copyright (c) 2026 Shahal806. MIT licence. */
+@font-face{font-family:"Jersey 15";font-weight:400;font-display:swap;src:url(fonts/jersey-15-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--page:#7c5fa3;--shell:#ddd2ea;--edge:#a995c4;--night:#1b1230;--dim:#5b4688;--straw:#f6dfa4;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:#fff;font:16px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1{font:400 36px/1 "Jersey 15","Courier New",monospace;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1080px;margin:auto;padding:12px 16px 28px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+header h1{flex:1}
+header button{background:var(--night);min-height:44px;padding:0 14px;border-radius:6px}
+.unit{background:var(--shell);border-radius:26px 26px 54px 26px;box-shadow:inset 0 -7px 0 var(--edge);padding:18px 18px 26px;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:18px;align-items:center;justify-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.glass{background:var(--night);padding:12px;border-radius:10px;width:min(100%,calc((100dvh - 190px)*4/3 + 24px));min-width:min(100%,300px)}
+canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated}
+#pad{width:144px;height:144px;position:relative;touch-action:none;cursor:pointer}
+#pad i{position:absolute;background:var(--night);border-radius:7px}
+#pad i:nth-child(1){left:48px;width:48px;top:0;height:144px}
+#pad i:nth-child(2){top:48px;height:48px;left:0;width:144px}
+#pad b{position:absolute;width:12px;height:12px;background:var(--straw);display:none;border-radius:2px}
+#pad[data-d="0,-1"] b{display:block;left:66px;top:14px}#pad[data-d="0,1"] b{display:block;left:66px;bottom:14px}
+#pad[data-d="-1,0"] b{display:block;left:14px;top:66px}#pad[data-d="1,0"] b{display:block;right:14px;top:66px}
+#light{width:116px;height:116px;border-radius:50%;background:var(--red);box-shadow:0 7px 0 #97262f;font:400 28px/1 "Jersey 15","Courier New",monospace;color:#fff;touch-action:none}
+#light.on{transform:translateY(6px);box-shadow:0 1px 0 #97262f;background:var(--straw);color:var(--night)}
+#pick{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}#pick button{min-width:44px;min-height:44px;padding:0 14px;border-radius:6px;background:var(--night)}#pick button:disabled{opacity:.45;cursor:default}#lv{min-width:70px;text-align:center;font-weight:700}#teach{margin-inline-start:8px}
+#pad.hint i{background:var(--red)}#light.hint:not(.on){outline:5px solid var(--night);outline-offset:4px}
+#say{min-height:1.5em;margin:12px 0 0;font-size:18px;font-weight:700;text-align:center}
+@media(max-width:760px) and (orientation:portrait){
+ main{padding:10px 10px 24px}
+ .unit{grid-template-columns:1fr 1fr;padding:12px 12px 30px;gap:22px 8px}
+ .glass{grid-column:1/-1;grid-row:1;width:100%;padding:8px}
+}
+@media(max-height:600px) and (orientation:portrait){main{padding-top:4px}header{margin-bottom:4px}.unit{gap:8px;padding:8px 10px 16px}#say{margin-top:6px;font-size:16px}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin:18px 0 0;padding:0;list-style:none}
+.how strong{display:block;font:400 24px/1.1 "Jersey 15","Courier New",monospace;color:var(--straw)}
+.keys{margin:16px 0 0}
+@media(max-width:760px){.how{grid-template-columns:1fr}}

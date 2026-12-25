@@ -2,7 +2,7 @@
 # Plays the game by itself. Usage: tests/play.sh path/to/love folder-for-pictures
 here=$(cd "$(dirname "$0")" && pwd)
 box=$(mktemp -d)
-cp "$here"/../game/*.lua "$box"
+cp "$here"/../game/* "$box"
 mv "$box/main.lua" "$box/game_main.lua"
 cp "$here/play_main.lua" "$box/main.lua"
 mkdir -p "$2"
