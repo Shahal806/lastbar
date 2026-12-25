@@ -16,13 +16,13 @@ Hold the light and you can see the maze, but it drains the battery and lets the 
 |--|--|--|
 | Windows, 64-bit | [last-bar-windows.zip](https://github.com/Shahal806/lastbar/raw/main/dist/last-bar-windows.zip) | Extract the folder and open `Last Bar.exe` |
 | R36S and other handhelds with PortMaster | [lastbar.zip](https://github.com/Shahal806/lastbar/raw/main/dist/lastbar.zip) | Extract into the `ports` folder, so `Last Bar.sh` sits next to the other ports, then restart the menu |
-| Chrome, Edge, Brave and other Chromium browsers | [last-bar-extension.zip](https://github.com/Shahal806/lastbar/raw/main/dist/last-bar-extension.zip) | Extract it, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the folder. Then click the battery icon |
+| Chromium extension | Temporarily unavailable | Use the browser version while the extension package is reviewed |
 | Linux and macOS | [last-bar.love](https://github.com/Shahal806/lastbar/raw/main/dist/last-bar.love) | Install [LÖVE 11.5](https://love2d.org/) and open the file |
 | Any browser, phones too | [Nothing to download](https://shahal806.github.io/last-bar/) | Open the link |
 
 The Windows program isn't signed, so Windows may ask before opening it the first time: **More info**, then **Run anyway**. [SHA256SUMS.txt](dist/SHA256SUMS.txt) lists the fingerprint of every download.
 
-The extension asks for no permissions and works offline. It isn't in the Chrome Web Store, and the port isn't in the PortMaster catalogue yet.
+The Chromium extension download has been withdrawn pending security review. The PortMaster package isn't in the official catalogue yet.
 
 ### What has been tested
 
@@ -30,7 +30,7 @@ The extension asks for no permissions and works offline. It isn't in the Chrome 
 |--|--|
 | PortMaster | An R36S with dArkOSen. Other firmwares haven't been tried yet, so reports are welcome |
 | Windows | Wine on Linux |
-| Extension | Chromium |
+| Extension | Previously tried in Chromium; download withheld pending review |
 | Browser | Chrome |
 | `.love` | Linux. Not tried on a Mac |
 
