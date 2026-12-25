@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Last Bar.sh</path>
+    <name>Last Bar</name>
+    <desc>A dark maze where the battery is the only light. Reach the charger before the last bar dies.</desc>
+    <developer>Shahal806</developer>
+    <publisher>Shahal806</publisher>
+    <genre>Puzzle</genre>
+    <image>./lastbar/screenshot.png</image>
+  </game>
+</gameList>

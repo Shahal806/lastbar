@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "name": "lastbar.zip",
+  "items": [
+    "Last Bar.sh",
+    "lastbar"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Last Bar",
+    "porter": [
+      "Shahal806"
+    ],
+    "desc": "A dark maze where the battery is the only light. Hold the light to see, but it drains the charge and lets the creature move. Hit a wall and it hears you. Reach the charger before the last bar dies.",
+    "desc_md": null,
+    "inst": "Ready to run.",
+    "inst_md": null,
+    "genres": [
+      "puzzle"
+    ],
+    "image": null,
+    "rtr": true,
+    "exp": false,
+    "runtime": [],
+    "store": [],
+    "availability": "full",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": ""
+  }
+}

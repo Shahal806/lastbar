@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Last Bar. Copyright (c) 2026 Shahal806. MIT licence: https://opensource.org/license/mit -->
+<title>Last Bar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:light;--page:#7c5fa3;--shell:#ddd2ea;--edge:#a995c4;--night:#1b1230;--dim:#5b4688;--straw:#f6dfa4;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:#fff;font:16px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1{font:400 36px/1 "Jersey 15","Courier New",monospace;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1080px;margin:auto;padding:12px 16px 28px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+header h1{flex:1}
+header button{background:var(--night);min-height:44px;padding:0 14px;border-radius:6px}
+.unit{background:var(--shell);border-radius:26px 26px 54px 26px;box-shadow:inset 0 -7px 0 var(--edge);padding:18px 18px 26px;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:18px;align-items:center;justify-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.glass{background:var(--night);padding:12px;border-radius:10px;width:min(100%,calc((100dvh - 190px)*4/3 + 24px));min-width:min(100%,300px)}
+canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated}
+#pad{width:144px;height:144px;position:relative;touch-action:none;cursor:pointer}
+#pad i{position:absolute;background:var(--night);border-radius:7px}
+#pad i:nth-child(1){left:48px;width:48px;top:0;height:144px}
+#pad i:nth-child(2){top:48px;height:48px;left:0;width:144px}
+#pad b{position:absolute;width:12px;height:12px;background:var(--straw);display:none;border-radius:2px}
+#pad[data-d="0,-1"] b{display:block;left:66px;top:14px}#pad[data-d="0,1"] b{display:block;left:66px;bottom:14px}
+#pad[data-d="-1,0"] b{display:block;left:14px;top:66px}#pad[data-d="1,0"] b{display:block;right:14px;top:66px}
+#light{width:116px;height:116px;border-radius:50%;background:var(--red);box-shadow:0 7px 0 #97262f;font:400 28px/1 "Jersey 15","Courier New",monospace;color:#fff;touch-action:none}
+#light.on{transform:translateY(6px);box-shadow:0 1px 0 #97262f;background:var(--straw);color:var(--night)}
+#pick{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}#pick button{min-width:44px;min-height:44px;padding:0 14px;border-radius:6px;background:var(--night)}#pick button:disabled{opacity:.45;cursor:default}#lv{min-width:70px;text-align:center;font-weight:700}#teach{margin-inline-start:8px}
+#pad.hint i{background:var(--red)}#light.hint:not(.on){outline:5px solid var(--night);outline-offset:4px}
+#say{min-height:1.5em;margin:12px 0 0;font-size:18px;font-weight:700;text-align:center}
+@media(max-width:760px) and (orientation:portrait){
+ main{padding:10px 10px 24px}
+ .unit{grid-template-columns:1fr 1fr;padding:12px 12px 30px;gap:22px 8px}
+ .glass{grid-column:1/-1;grid-row:1;width:100%;padding:8px}
+}
+@media(max-height:600px) and (orientation:portrait){main{padding-top:4px}header{margin-bottom:4px}.unit{gap:8px;padding:8px 10px 16px}#say{margin-top:6px;font-size:16px}}
+</style>
+<main>
+<header><h1>Last Bar</h1><button id="snd" aria-pressed="true">Sound on</button><button id="new">New maze</button></header>
+<div class="unit">
+ <div id="pad" role="group" aria-label="Direction pad. On a keyboard use the arrow keys."><i></i><i></i><b></b></div>
+ <div class="glass"><canvas id="c" width="640" height="480" role="img" aria-label="Game screen"></canvas></div>
+ <button id="light">Light</button>
+</div>
+<p id="say" role="status">Press Light to start.</p>
+<div id="pick"><button id="down" aria-label="Easier level">&lsaquo;</button><span id="lv">Level 1</span><button id="up" aria-label="Harder level">&rsaquo;</button><button id="teach">How to play</button></div>
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin:18px 0 0;padding:0;list-style:none}
+.how strong{display:block;font:400 24px/1.1 "Jersey 15","Courier New",monospace;color:var(--straw)}
+.keys{margin:16px 0 0}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+</style>
+<ul class="how">
+ <li><strong>Hold the light to see</strong>It drains the battery, and the thing in the maze moves while it's on.</li>
+ <li><strong>Walk in the dark</strong>Walking is free and silent. Hitting a wall you can't see costs charge, and the thing hears it.</li>
+ <li><strong>Reach the blinking charger</strong>Your score is the battery you have left. Every maze is new, and there are ten levels.</li>
+</ul>
+<p class="keys">Keyboard: arrows or WASD to walk, hold Space for light. Gamepad: d-pad and A.</p>
+</main>
+
+<script id="sim">
+// Game rules only: no drawing, no sound. Tuning numbers live in T.
+const T={drain:10,knock:10,noise:4,burn:.25,step:.15,hunt:.35,W:19,H:13,range:44,near:26,far:42,blind:8,loops:.6};
+// Ten levels: every number moves in a straight line from the first to the last.
+const LEVELS=10;
+function level(n){
+  const mix=(a,b)=>a+(b-a)*(n-1)/9,whole=(a,b)=>Math.round(mix(a,b));
+  return {...T,drain:mix(8,12.5),knock:whole(6,15),noise:whole(2,8),hunt:mix(.5,.25),range:whole(52,36),near:whole(22,34),far:whole(32,54),blind:whole(6,10)};
+}
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const at=(x,y)=>y*T.W+x;
+
+function distances(g,x,y,blocked=-1){
+  const d=new Int16Array(T.W*T.H).fill(-1),q=[[x,y]];d[at(x,y)]=0;
+  for(let i=0;i<q.length;i++){const [a,b]=q[i];
+    for(const [dx,dy] of DIRS){const n=at(a+dx,b+dy);
+      if(!g[n]&&d[n]<0&&n!==blocked){d[n]=d[at(a,b)]+1;q.push([a+dx,b+dy])}}}
+  return d;
+}
+function carve(rng,t){
+  const g=new Uint8Array(T.W*T.H).fill(1),pick=a=>a[Math.floor(rng()*a.length)];
+  const inside=(x,y)=>x>0&&y>0&&x<T.W-1&&y<T.H-1,st=[[1,1]];g[at(1,1)]=0;
+  while(st.length){const [x,y]=st[st.length-1];
+    const o=DIRS.filter(([a,b])=>inside(x+2*a,y+2*b)&&g[at(x+2*a,y+2*b)]);
+    if(!o.length){st.pop();continue}
+    const [a,b]=pick(o);g[at(x+a,y+b)]=0;g[at(x+2*a,y+2*b)]=0;st.push([x+2*a,y+2*b])}
+  // Open most dead ends so there is a way round the creature.
+  for(let y=1;y<T.H;y+=2)for(let x=1;x<T.W;x+=2){
+    const shut=DIRS.filter(([a,b])=>g[at(x+a,y+b)]);
+    if(shut.length===3&&rng()<t.loops){const o=shut.filter(([a,b])=>inside(x+2*a,y+2*b));if(o.length){const [a,b]=pick(o);g[at(x+a,y+b)]=0}}}
+  return g;
+}
+// Walls hit by a walker with perfect memory who never uses the light.
+function gropeCost(g,p,goal){
+  const known=new Uint8Array(g.length);let x=p.x,y=p.y,hits=0,d=null;
+  for(let i=0;i<known.length;i++){const a=i%T.W,b=i/T.W|0;if(!a||!b||a===T.W-1||b===T.H-1||(a%2===0&&b%2===0))known[i]=1}
+  for(let n=0;n<400&&(x!==goal.x||y!==goal.y);n++){
+    d=d||distances(known,goal.x,goal.y);let best=null;
+    for(const [a,b] of DIRS){const v=d[at(x+a,y+b)];if(v>=0&&(!best||v<best.v))best={v,a,b}}
+    if(g[at(x+best.a,y+best.b)]){known[at(x+best.a,y+best.b)]=1;hits++;d=null}else{x+=best.a;y+=best.b}
+  }
+  return hits;
+}
+function newRun(rng=Math.random,t=T){
+  for(;;){
+    const g=carve(rng,t),p={x:1,y:T.H-2},goal={x:T.W-2,y:1},d=distances(g,p.x,p.y),end=at(goal.x,goal.y);
+    if(d[end]<t.near||d[end]>t.far||gropeCost(g,p,goal)<t.blind)continue;
+    // No single tile may be the only way through, or the creature could seal the maze.
+    let ok=true;
+    for(let c=goal,left=d[end]-1;left>0&&ok;left--){ // a tile like that is always on the shortest way
+      const [a,b]=DIRS.find(([a,b])=>d[at(c.x+a,c.y+b)]===left);c={x:c.x+a,y:c.y+b};
+      if(distances(g,p.x,p.y,at(c.x,c.y))[end]<0)ok=false}
+    if(!ok)continue;
+    const e=distances(g,goal.x,goal.y),spots=[];
+    for(let y=1;y<T.H;y+=2)for(let x=1;x<T.W;x+=2)if(d[at(x,y)]>=14&&e[at(x,y)]>=8)spots.push({x,y});
+    if(!spots.length)continue;
+    const m=spots[Math.floor(rng()*spots.length)];
+    return {t,g,p,goal,m:{x:m.x,y:m.y,px:m.x,py:m.y},charge:100,lit:false,hunt:0,heard:0,burn:0,wake:0,stride:9,how:'',move:null,knock:'',over:'',trail:[[p.x,p.y]],events:[]};
+  }
+}
+// Teaching rooms: h start, c charger, m creature. They use the same rules as a real maze.
+const ROOMS=[
+ {free:true,say:'Walk to the blinking charger.',m:['###################','###################','###################','###################','###################','###h...........c###']},
+ {say:'Too dark. Hold Light to see the way.',m:['###################','###################','###################','########......c####','########.##########','########.##########','########.##########','########.##########','########.##########','###h.....##########']},
+ {say:'Look, let go, then walk from memory. Walls cost 10.',m:['###################','###.......c########','###.###############','###.###.....#######','###.....###.#######','###.#######.#######','###.#######.#######','###.....###.#######','#######.###.#######','###h....###.....###','#######.#######.###','#######.........###']},
+ {say:'Something is in here. Light lets it move. Hitting a wall calls it.',m:['###################','#########m#########','#########.#########','#########.###...c##','#########.###.#####','####......###.#####','####.####.....#####','####.####.#########','####.####.#########','###h......#########']}];
+function roomRun(i){
+  const g=new Uint8Array(T.W*T.H).fill(1),o={};
+  ROOMS[i].m.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='#')g[at(x,y)]=0;if(c!=='#'&&c!=='.')o[c]={x,y}}));
+  const m=o.m||{x:0,y:0};
+  return {t:T,g,p:o.h,goal:o.c,m:{x:m.x,y:m.y,px:m.x,py:m.y},alone:!o.m,free:ROOMS[i].free,charge:100,lit:false,hunt:0,heard:0,burn:0,wake:0,stride:9,how:'',move:null,knock:'',over:'',trail:[[o.h.x,o.h.y]],events:[]};
+}
+// input: {dirs:[newest held direction, older ones...], light}
+function stalk(s){ // one step towards the player
+  const d=distances(s.g,s.p.x,s.p.y),here=d[at(s.m.x,s.m.y)];let best=null;
+  for(const [a,b] of DIRS){const v=d[at(s.m.x+a,s.m.y+b)];if(v>=0&&(!best||v<best.v))best={v,a,b}}
+  s.m.px=s.m.x;s.m.py=s.m.y;s.stride=0;
+  if(best&&here>0){s.m.x+=best.a;s.m.y+=best.b;s.events.push('creep');return true}
+  return false;
+}
+function tick(s,dt,input){
+  if(s.over)return;
+  if(input.light&&!s.lit)s.burn=T.burn; // once lit, it stays on for a moment
+  s.lit=input.light||s.burn>0;s.burn-=dt;s.stride+=dt;
+  let moved='';
+  if(s.lit){
+    s.charge-=s.t.drain*dt;s.hunt+=dt;
+    if(s.hunt>=s.t.hunt){s.hunt-=s.t.hunt;if(stalk(s))moved='light'}}
+  if(!moved&&s.heard>0){ // it heard a wall hit and comes looking, even in the dark
+    s.wake+=dt;if(s.wake>=.22){s.wake=0;s.heard--;if(stalk(s))moved='noise'}}
+  if(s.move){s.move.k+=dt/T.step;if(s.move.k>=1)s.move=null}
+  const home=!s.move&&s.p.x===s.goal.x&&s.p.y===s.goal.y;
+  if(!s.move&&!home){
+    const want=input.dirs[0]; // only the newest direction counts
+    if(want&&!s.g[at(s.p.x+want[0],s.p.y+want[1])]){
+      s.move={x:s.p.x,y:s.p.y,k:0};s.p.x+=want[0];s.p.y+=want[1];s.knock='';s.trail.push([s.p.x,s.p.y]);s.events.push('step');
+    }else if(want){
+      const k=want.join();
+      if(s.knock!==k){s.knock=k;s.events.push('knock');if(!s.lit&&!s.free){s.charge-=s.t.knock;s.heard=s.t.noise;s.wake=0}}
+    }else s.knock='';
+  }
+  const swapped=moved&&s.move&&s.move.x===s.m.x&&s.move.y===s.m.y&&s.p.x===s.m.px&&s.p.y===s.m.py;
+  if((s.p.x===s.m.x&&s.p.y===s.m.y)||swapped){s.over='caught';s.how=moved||'walked'}
+  else if(home)s.over='won';
+  else if(s.charge<=0){s.charge=0;s.over='flat'}
+  if(s.over)s.events.push(s.over);
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id),W=160,H=120,OX=4,OY=15;
+const ctx=$('c').getContext('2d'),low=document.createElement('canvas');low.width=W;low.height=H;
+const lx=low.getContext('2d'),img=lx.createImageData(W,H),out=new Uint32Array(img.data.buffer),buf=new Uint8Array(W*H);
+const INK=['1b1230','5b4688','f6dfa4','e5484d'].map(h=>{const n=parseInt(h,16);return (255<<24|(n&255)<<16|(n&0xff00)|n>>16)>>>0});
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const GLYPH={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',L:'100100100100111',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111'};
+const TENS={'-':'000000111000000',0:'010101101101010',1:'010110010010111',2:'110001010100111',3:'110001010001110',4:'101101111001001',5:'111100110001110',6:'011100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001110'};
+const put=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H)buf[y*W+x]=c};
+const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,c)};
+function word(t,y,k,c){let x=Math.round((W-(t.length*4-1)*k)/2);
+  for(const ch of t){const g=GLYPH[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+i%3*k,y+(i/3|0)*k,k,k,c);x+=4*k}}
+const sprite=(rows,x,y,map)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(map[ch]!==undefined)put(x+i,y+j,map[ch])}));
+const HERO=['.oooo.','oooooo','oeooeo','oooooo','.oooo.','.o..o.'];
+const THING=['r..rr..r','.rrrrrr.','rrerrerr','rrrrrrrr','rnrnrnrr','rrrrrrrr','r.rr.r.r'];
+const PLUG=['.o..o.','.o..o.','oooooo','oooooo','.oooo.','..oo..','..oo..'];
+
+let run=newRun(),mode='title',clock=0,beat=0,pulse=0,shake=0,endAt=0,played=1,next=1,open=1,best=Array(LEVELS).fill(0),room=-1,seen=false,litFor=0,hits=0,ouch=0;
+try{seen=localStorage.getItem('lastbar.lessons')==='1';const k=JSON.parse(localStorage.getItem('lastbar.levels')||'{}');open=next=Math.max(1,Math.min(LEVELS,Math.floor(+k.open)||1));best=best.map((_,i)=>Math.max(0,Math.min(100,Math.floor(+k.best?.[i])||0)))}catch{}
+const glow=new Float32Array(W*H);
+
+function castLight(cx,cy,range){
+  const next=new Float32Array(W*H);
+  for(let a=0;a<720;a++){const c=Math.cos(a*Math.PI/360),s=Math.sin(a*Math.PI/360);let deep=0;
+    for(let r=0;r<range;r+=.7){const x=cx+c*r|0,y=cy+s*r|0,tx=(x-OX)>>3,ty=(y-OY)>>3;
+      if(x<OX||y<OY||tx>=T.W||ty>=T.H)break;
+      const v=1-r/range,i=y*W+x;if(v>next[i])next[i]=v;
+      if(run.g[at(tx,ty)]&&++deep>7)break}}
+  return next;
+}
+function draw(dt){
+  buf.fill(0);
+  const s=run,k=s.move?s.move.k:1,fx=s.move?s.move.x:s.p.x,fy=s.move?s.move.y:s.p.y;
+  const hx=OX+(fx+(s.p.x-fx)*k)*8+4,hy=OY+(fy+(s.p.y-fy)*k)*8+4;
+  let lamp=null;
+  if(mode==='title')lamp=calm.matches?castLight(80,96,44):castLight(80+56*Math.sin(clock*.7),76+34*Math.sin(clock*1.1),40);
+  else if(mode==='play'&&s.lit)lamp=castLight(hx,hy,s.t.range*(calm.matches?1:.97+.03*Math.sin(clock*31)));
+  if(mode==='play'&&room>=0&&ROOMS[room].free){lamp=new Float32Array(W*H);
+    for(let y=0;y<T.H;y++)for(let x=0;x<T.W;x++){let near=false;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(s.g[at(x+i,y+j)]===0)near=true;
+      if(near)for(let j=0;j<8;j++)lamp.fill(1,(OY+y*8+j)*W+OX+x*8,(OY+y*8+j)*W+OX+x*8+8)}}
+  const fade=Math.exp(-dt*6);
+  for(let i=0;i<glow.length;i++)glow[i]=lamp?lamp[i]:glow[i]*fade;
+  const shown=mode==='over';
+  for(let y=OY;y<OY+T.H*8;y++)for(let x=OX;x<OX+T.W*8;x++){
+    const tx=(x-OX)>>3,ty=(y-OY)>>3,wall=s.g[at(tx,ty)],v=glow[y*W+x]*2.1,b=BAYER[(y&3)*4+(x&3)];
+    if(wall){const seam=((y-OY)&3)===3||((x-OX+((y-OY)&4))&7)===7;
+      if(shown||(v>b&&!(seam&&v>.5)))buf[y*W+x]=1}
+    else if(!shown&&v>b)buf[y*W+x]=2}
+  if(shown)for(const [x,y] of s.trail)rect(OX+x*8+3,OY+y*8+3,2,2,2);
+  const lamped=(x,y)=>glow[(y|0)*W+(x|0)]>.12;
+  // charger: its lamp blinks even in the dark
+  const gx=OX+s.goal.x*8,gy=OY+s.goal.y*8;
+  if(s.free&&mode==='play'&&clock%1>.55);else if(shown||lamped(gx+4,gy+4))sprite(PLUG,gx+1,gy,{o:shown?2:0});
+  else if(mode==='play'&&clock%1<.55)rect(gx+3,gy+3,2,2,2);
+  if(mode!=='title'){
+    const mk=Math.min(1,s.stride/.18),mx=OX+(s.m.px+(s.m.x-s.m.px)*mk)*8,my=OY+(s.m.py+(s.m.y-s.m.py)*mk)*8;
+    if(s.alone);else if(shown||lamped(mx+4,my+4))sprite(THING,mx,my,{r:3,e:2,n:0});
+    else if(s.lit||s.heard>0||(s.stride<.5&&run.trail.length>1)){rect(mx+2,my+2,1,2,3);rect(mx+5,my+2,1,2,3)}
+    const seen=glow[(hy|0)*W+(hx|0)]>.4;
+    if(s.over!=='caught')sprite(HERO,hx-3,hy-3,shown?{o:2,e:0}:seen?{o:0,e:2}:{e:2});
+    if(ouch>0)[...('-'+s.t.knock)].forEach((c,i)=>{const g=TENS[c],y=Math.max(16,hy-12-(.8-ouch)*6);for(let n=0;n<15;n++)if(g[n]==='1')put(Math.min(W-13,hx+4)+i*4+n%3,y+(n/3|0),3)});
+    if(mode==='play'&&room===0&&s.trail.length<4){rect(20,86,30,10,2);rect(30,76,10,30,2);if(calm.matches||clock%1<.6)rect(43,89,4,4,3)}
+    if(mode==='play'&&room===1&&!litFor&&(calm.matches||clock%1<.6)){const x=hx-5,y=hy-18;rect(x+2,y,6,10,3);rect(x,y+2,10,6,3);rect(x+4,y+3,2,4,2)}
+  }
+  if(mode==='title'){rect(10,34,140,32,0);word('LAST BAR',40,4,2)}
+  else if(shown&&s.over)word({won:'CHARGED',flat:'FLAT',caught:'CAUGHT'}[s.over],2,2,s.over==='won'?2:3);
+  else{ // the battery is the whole interface
+    const low=s.charge<=25,edge=pulse>0?3:1;
+    rect(4,2,148,10,edge);rect(152,5,3,4,edge);rect(5,3,146,8,0);
+    for(let n=0;n<4;n++){const w=Math.round(Math.max(0,Math.min(1,s.charge/25-n))*34);
+      if(w&&!(low&&!calm.matches&&clock%.5>.38))rect(6+n*36,4,w,6,low?3:2)}
+  }
+  for(let i=0;i<buf.length;i++)out[i]=INK[buf[i]];
+  lx.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#1b1230';ctx.fillRect(0,0,640,480);
+  const j=shake>0&&!calm.matches?(Math.random()<.5?-4:4):0;ctx.drawImage(low,j,0,640,480);
+}
+
+// ---- sound ----
+let ac,noise,hum,sound=true;
+function wake(){
+  if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)();
+    noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    hum=ac.createGain();hum.gain.value=0;hum.connect(ac.destination);
+    for(const f of[100,201]){const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(hum);o.start()}
+  }catch{ac=null}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+}
+function tone(f,to,len,vol,type='sine',wait=0){if(!ac||!sound)return;const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function hiss(freq,len,vol){if(!ac||!sound)return;const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  n.buffer=noise;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(f).connect(g).connect(ac.destination);n.start(t);n.stop(t+len)}
+const SFX={step:()=>hiss(700+Math.random()*300,.06,.16),knock:()=>{tone(120,45,.16,.5);hiss(400,.1,.4);shake=.12;try{navigator.vibrate?.(35)}catch{}},
+  creep:()=>hiss(1800,.12,.07),won:()=>[392,523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'square',i*.09)),
+  flat:()=>tone(300,40,.9,.3,'triangle'),caught:()=>{tone(700,60,.6,.3,'sawtooth');hiss(3000,.3,.4);shake=.3}};
+
+// ---- input ----
+const held=[],KEYS={ArrowUp:[0,-1],w:[0,-1],ArrowRight:[1,0],d:[1,0],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0]};
+let flash=false,tapped=null,lightKey=false,lightTouch=false,lightPad=false,padDir=null,joyDir=null,wasLight=false,armed=true;
+const press=(id,d)=>{if(!held.some(h=>h.id===id)){held.unshift({id,d});tapped=d}};
+const lift=id=>{const i=held.findIndex(h=>h.id===id);if(i>=0)held.splice(i,1)};
+const keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=keyOf(e);
+  if(KEYS[k]){e.preventDefault();wake();if(!e.repeat)press(k,KEYS[k])}
+  else if((k===' '&&!e.target.closest?.('button:not(#light)'))||(k==='Enter'&&e.target.id==='light')){e.preventDefault();wake();lightKey=flash=true}});
+addEventListener('keyup',e=>{const k=keyOf(e);if(KEYS[k])lift(k);if(k===' '||k==='Enter')lightKey=false});
+function letGo(){flash=false;held.length=0;tapped=null;lightKey=lightTouch=false;padDir=joyDir=null;$('pad').dataset.d=''}
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>document.hidden&&letGo());
+const pad=$('pad');
+function aim(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  if(Math.hypot(x,y)<14)return;const d=Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)];
+  if(padDir!==d.join()){padDir=d.join();lift('pad');press('pad',d);pad.dataset.d=padDir}}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();wake();pad.setPointerCapture(e.pointerId);aim(e)});
+pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))aim(e)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(t,()=>{lift('pad');padDir=null;pad.dataset.d=''});
+const lb=$('light');
+lb.addEventListener('pointerdown',e=>{e.preventDefault();wake();lb.setPointerCapture(e.pointerId);lightTouch=flash=true});
+for(const t of['pointerup','pointercancel','lostpointercapture'])lb.addEventListener(t,()=>lightTouch=false);
+document.querySelector('.unit').addEventListener('contextmenu',e=>e.preventDefault());
+let stick=null;
+function readStick(x,y){ // on at half tilt, off at a third, and steady near a diagonal
+  let ax=Math.abs(x),ay=Math.abs(y);
+  if(Math.max(ax,ay)<=(stick?.35:.5))return stick=null;
+  if(stick)stick[0]?ax+=.15:ay+=.15;
+  return stick=ax>ay?[Math.sign(x),0]:[0,Math.sign(y)];
+}
+function readPad(){let g=null;try{const all=[...navigator.getGamepads()].filter(Boolean);g=all.find(p=>p.buttons.some(b=>b.pressed)||Math.abs(p.axes[0])>.5||Math.abs(p.axes[1])>.5)||all[0]}catch{}
+  if(!g){lightPad=false;stick=null;if(joyDir){joyDir=null;lift('joy')}return}
+  const b=i=>g.buttons[i]?.pressed,x=g.axes[0]||0,y=g.axes[1]||0;
+  const s=readStick(x,y),d=b(12)?[0,-1]:b(13)?[0,1]:b(14)?[-1,0]:b(15)?[1,0]:s,k=d&&d.join();
+  if(k!==joyDir){joyDir=k;lift('joy');if(d)press('joy',d)}
+  lightPad=!!(b(0)||b(1))}
+
+// ---- flow ----
+const say=t=>$('say').textContent=t;
+function reset(next){run=next;mode='play';glow.fill(0);beat=litFor=hits=ouch=0;tapped=null;armed=false;
+  $('teach').textContent=room>=0?'Skip lessons':'How to play';$('pad').classList.toggle('hint',room===0);$('light').classList.toggle('hint',room===1)}
+function begin(){room=-1;played=next;reset(newRun(Math.random,level(played)));levels();say(`Level ${played}. Find the blinking charger.`)}
+function levels(){$('lv').textContent=`Level ${next}`;$('down').disabled=next<=1;$('up').disabled=next>=open}
+for(const [id,d] of[['down',-1],['up',1]])$(id).addEventListener('click',e=>{wake();learned();next=Math.max(1,Math.min(open,next+d));begin();e.currentTarget.blur()});
+levels();
+function learn(i){room=i;reset(roomRun(i));say(`Lesson ${i+1} of ${ROOMS.length}. ${ROOMS[i].say}`)}
+function learned(){seen=true;try{localStorage.setItem('lastbar.lessons','1')}catch{}}
+$('teach').addEventListener('click',e=>{wake();if(room>=0){learned();begin()}else learn(0);e.currentTarget.blur()});
+function why(){return run.over==='flat'?`The battery died. Light on for ${litFor.toFixed(1)} seconds, ${hits} wall ${hits===1?'hit':'hits'}.`:{light:'It reached you while your light was on.',noise:'It heard you hit a wall and found you.',walked:'You walked into it.'}[run.how]}
+function finish(){mode='over';endAt=clock;if(room>=0){say(run.over==='won'?(room<ROOMS.length-1?'Good. Next lesson.':"That's all of it. Now a real maze."):why()+' Same lesson again.');return}const left=Math.max(1,Math.round(run.charge));
+  if(run.over==='won'){const top=left>best[played-1];if(top)best[played-1]=left;next=Math.min(LEVELS,played+1);open=Math.max(open,next);
+    try{localStorage.setItem('lastbar.levels',JSON.stringify({open,best}))}catch{}levels();
+    say(`Level ${played} done with ${left}% left. ${top?"That's your best.":`Your best is ${best[played-1]}%.`} `+(played<LEVELS?`Press Light for level ${next}.`:'That was the last level. Press Light to play it again.'))}
+  else say(why()+` Press Light to try level ${played} again.`)}
+$('new').addEventListener('click',e=>{wake();learned();begin();e.currentTarget.blur()});
+$('snd').addEventListener('click',e=>{sound=!sound;wake();e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()});
+function frame(dt){
+  clock+=dt;pulse-=dt;shake-=dt;ouch-=dt;readPad();
+  const light=lightKey||lightTouch||lightPad||flash;flash=false;
+  lb.classList.toggle('on',light);
+  if(!light)armed=true;
+  if(mode==='over'&&room>=0){if(clock-endAt>(run.over==='won'?1.1:2.2)){
+    if(run.over!=='won')learn(room);else if(room<ROOMS.length-1)learn(room+1);else{learned();begin()}armed=true;}}
+  else if(mode!=='play'){if(light&&!wasLight&&(mode==='title'||clock-endAt>.6)){if(seen)begin();else learn(0)}}
+  else{
+    const dirs=held.map(h=>h.d);if(!dirs.length&&tapped)dirs.push(tapped);
+    const idle=!run.move||run.move.k+dt/T.step>=1;
+    tick(run,dt,{dirs,light:light&&armed&&!run.free});if(run.lit)litFor+=dt;if(idle)tapped=null;
+    const far=distances(run.g,run.p.x,run.p.y)[at(run.m.x,run.m.y)];
+    beat-=dt;if(far>=0&&far<=12&&beat<=0){beat=.32+far*.07;pulse=.12;tone(62,38,.13,.75*(1-far/14));tone(55,34,.13,.5*(1-far/14),'sine',.15)}
+    for(const e of run.events.splice(0)){SFX[e]?.();if(e==='knock'&&!run.lit&&!run.free){hits++;ouch=.8}}
+    if(run.over)finish();
+  }
+  wasLight=light;
+  if(hum)hum.gain.setTargetAtTime(sound&&mode==='play'&&run.lit?.035:0,ac.currentTime,.03);
+  draw(dt);
+}
+let last=performance.now();
+requestAnimationFrame(function loop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;frame(dt);requestAnimationFrame(loop)});
+}
+</script>
+</body>
+</html>
