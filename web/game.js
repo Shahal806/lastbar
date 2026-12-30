@@ -108,12 +108,14 @@ addEventListener('keyup',e=>{const k=keyOf(e);if(KEYS[k])lift(k);if(k===' '||k==
 function letGo(){flash=false;held.length=0;tapped=null;lightKey=lightTouch=false;padDir=joyDir=null;$('pad').dataset.d=''}
 addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>document.hidden&&letGo());
 const pad=$('pad');
+function releasePad(){lift('pad');padDir=null;pad.dataset.d=''}
 function aim(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  if(Math.hypot(x,y)<14)return;const d=Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)];
+  if(Math.hypot(x,y)<14)return releasePad();
+  const d=Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)];
   if(padDir!==d.join()){padDir=d.join();lift('pad');press('pad',d);pad.dataset.d=padDir}}
 pad.addEventListener('pointerdown',e=>{e.preventDefault();wake();pad.setPointerCapture(e.pointerId);aim(e)});
 pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))aim(e)});
-for(const t of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(t,()=>{lift('pad');padDir=null;pad.dataset.d=''});
+for(const t of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(t,releasePad);
 const lb=$('light');
 lb.addEventListener('pointerdown',e=>{e.preventDefault();wake();lb.setPointerCapture(e.pointerId);lightTouch=flash=true});
 for(const t of['pointerup','pointercancel','lostpointercapture'])lb.addEventListener(t,()=>lightTouch=false);
